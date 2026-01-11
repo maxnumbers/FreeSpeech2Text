@@ -155,6 +155,32 @@ class AudioRecorder:
         """
         return self.recording
 
+    def get_current_level(self):
+        """
+        Get current audio level (for visual feedback).
+
+        Returns:
+            float: Audio level 0.0-1.0, or 0.0 if not recording
+        """
+        if not self.recording or self.audio_queue.empty():
+            return 0.0
+
+        try:
+            # Peek at latest chunk without removing it
+            latest_chunk = list(self.audio_queue.queue)[-1]
+
+            # Calculate RMS (root mean square) level
+            rms = np.sqrt(np.mean(latest_chunk**2))
+
+            # Normalize to 0-1 range (typical speech is ~0.1-0.3 RMS)
+            # Amplify by 5x for better visual feedback
+            level = min(1.0, float(rms) * 5.0)
+
+            return level
+
+        except Exception as e:
+            return 0.0
+
     def save_to_file(self, audio_data, filepath):
         """
         Save audio data to WAV file.
