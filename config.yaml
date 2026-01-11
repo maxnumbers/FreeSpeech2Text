@@ -1,0 +1,21 @@
+audio:
+  sample_rate: 16000
+  channels: 1
+  default_device: null
+
+model:
+  name: nvidia/parakeet-tdt-0.6b-v2
+  cache_dir: ~/.freespeech2text/models
+
+ui:
+  theme: dark
+  window_size:
+  - 800
+  - 600
+
+clipboard:
+  auto_copy: true
+
+hotkeys:
+  transcribe: <ctrl>+<shift>+r
+  record_toggle: <ctrl>+<shift>+t

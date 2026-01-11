@@ -22,6 +22,9 @@ from src.audio.recorder import AudioRecorder
 from src.transcription.gpu_detector import GPUDetector
 from src.transcription.model_manager import ModelManager
 from src.transcription.transcriber import Transcriber
+from src.utils.clipboard import ClipboardManager
+from src.utils.hotkey_manager import HotkeyManager
+from src.utils.config import Config
 
 
 class MainWindow(BoxLayout):
@@ -48,6 +51,8 @@ class MainWindow(BoxLayout):
         self.transcriber = None
         self.recorded_audio = None
         self.recording = False
+        self.config = None
+        self.hotkey_manager = None
 
         # Build UI
         self.build_ui()
@@ -326,9 +331,19 @@ class MainWindow(BoxLayout):
                 # Enable copy button
                 self.copy_button.disabled = False
 
-                # Update status
-                words = len(text.split())
-                self.update_status(f"Transcription complete ({words} words)")
+                # Auto-copy if enabled
+                auto_copy = self.config.get('clipboard', 'auto_copy', default=True) if self.config else True
+
+                if auto_copy and text:
+                    if ClipboardManager.copy_text(text):
+                        words = len(text.split())
+                        self.update_status(f"Transcription complete ({words} words) - Copied to clipboard!")
+                    else:
+                        words = len(text.split())
+                        self.update_status(f"Transcription complete ({words} words)")
+                else:
+                    words = len(text.split())
+                    self.update_status(f"Transcription complete ({words} words)")
 
             else:
                 # Show error
@@ -343,8 +358,18 @@ class MainWindow(BoxLayout):
         Clock.schedule_once(lambda dt: update_ui(), 0)
 
     def on_copy_button(self, instance):
-        """Handle copy button press (to be implemented in Milestone 6)."""
-        self.update_status("Copy button clicked (clipboard support in Milestone 6)")
+        """Handle copy button press - copy text to clipboard."""
+        text = self.text_input.text
+
+        if not text:
+            self.update_status("Nothing to copy!")
+            return
+
+        if ClipboardManager.copy_text(text):
+            words = len(text.split())
+            self.update_status(f"Copied {words} words to clipboard!")
+        else:
+            self.update_status("Error: Failed to copy to clipboard!")
 
     def update_status(self, message):
         """Update status label."""
@@ -396,6 +421,55 @@ class MainWindow(BoxLayout):
             self.update_status(f"Error initializing recorder: {str(e)}")
             print(f"Error initializing recorder: {e}")
 
+        # Load configuration
+        try:
+            self.config = Config()
+            self.config.load()
+        except Exception as e:
+            print(f"Error loading config: {e}")
+
+        # Initialize hotkey manager
+        try:
+            self.hotkey_manager = HotkeyManager()
+
+            # Register hotkeys from config
+            transcribe_hotkey = self.config.get('hotkeys', 'transcribe', default='<ctrl>+<shift>+r') if self.config else '<ctrl>+<shift>+r'
+            record_hotkey = self.config.get('hotkeys', 'record_toggle', default='<ctrl>+<shift>+t') if self.config else '<ctrl>+<shift>+t'
+
+            self.hotkey_manager.register_hotkey(transcribe_hotkey, self.on_hotkey_transcribe)
+            self.hotkey_manager.register_hotkey(record_hotkey, self.on_hotkey_record)
+
+            # Start listener
+            if self.hotkey_manager.start():
+                print(f"Global hotkeys enabled:")
+                print(f"  {transcribe_hotkey} - Transcribe")
+                print(f"  {record_hotkey} - Toggle recording")
+            else:
+                print("Warning: Failed to start hotkey listener")
+
+        except Exception as e:
+            print(f"Error initializing hotkeys: {e}")
+
+    def on_hotkey_transcribe(self):
+        """Handle transcribe hotkey (global)."""
+        # Must schedule on main thread
+        Clock.schedule_once(lambda dt: self._trigger_transcribe(), 0)
+
+    def _trigger_transcribe(self):
+        """Trigger transcription (main thread)."""
+        if not self.transcribe_button.disabled:
+            self.on_transcribe_button(None)
+
+    def on_hotkey_record(self):
+        """Handle record toggle hotkey (global)."""
+        # Must schedule on main thread
+        Clock.schedule_once(lambda dt: self._trigger_record(), 0)
+
+    def _trigger_record(self):
+        """Trigger record toggle (main thread)."""
+        if not self.record_button.disabled or self.recording:
+            self.on_record_button(None)
+
 
 class FreeSpeechApp(App):
     """Main Kivy application."""
@@ -417,6 +491,25 @@ class FreeSpeechApp(App):
         """Called when application starts."""
         # Initialize components after UI is ready
         Clock.schedule_once(lambda dt: self.main_window.initialize_components(), 0.1)
+
+    def on_stop(self):
+        """Called when application is closing."""
+        # Stop hotkey listener
+        if self.main_window.hotkey_manager:
+            try:
+                self.main_window.hotkey_manager.stop()
+                print("Hotkey listener stopped")
+            except Exception as e:
+                print(f"Error stopping hotkey listener: {e}")
+
+        # Unload model to free memory
+        if self.main_window.model_manager:
+            try:
+                self.main_window.model_manager.unload_model()
+            except Exception as e:
+                print(f"Error unloading model: {e}")
+
+        return True
 
 
 # Run application
