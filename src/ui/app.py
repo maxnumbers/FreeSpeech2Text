@@ -409,15 +409,15 @@ class MainWindow(BoxLayout):
                 if auto_copy and text:
                     if ClipboardManager.copy_text(text):
                         words = len(text.split())
-                        self.update_status(f"✓ Transcription complete ({words} words) - Copied to clipboard!")
+                        self.update_status(f"[OK] Transcription complete ({words} words) - Copied to clipboard!")
                     else:
                         words = len(text.split())
-                        self.update_status(f"✓ Transcription complete ({words} words)")
+                        self.update_status(f"[OK] Transcription complete ({words} words)")
                 else:
                     words = len(text.split())
-                    self.update_status(f"✓ Transcription complete ({words} words)")
+                    self.update_status(f"[OK] Transcription complete ({words} words)")
             else:
-                self.update_status(f"✗ Transcription failed: {error}")
+                self.update_status(f"[X] Transcription failed: {error}")
                 self.text_input.text = f"Transcription Error:\n\n{error}"
 
             # Re-enable button
@@ -436,9 +436,9 @@ class MainWindow(BoxLayout):
 
         if ClipboardManager.copy_text(text):
             words = len(text.split())
-            self.update_status(f"✓ Copied {words} words to clipboard!")
+            self.update_status(f"[OK] Copied {words} words to clipboard!")
         else:
-            self.update_status("✗ Failed to copy to clipboard!")
+            self.update_status("[X] Failed to copy to clipboard!")
 
     def update_status(self, message):
         """Update status label."""
@@ -642,7 +642,7 @@ class FreeSpeechApp(App):
             self.root_window.remove_widget(self.loading_screen)
             self.root_window.add_widget(self.main_window)
 
-            print("✓ Application ready!")
+            print("[OK] Application ready!")
 
         except Exception as e:
             print(f"Error showing main window: {e}")

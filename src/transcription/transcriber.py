@@ -275,7 +275,7 @@ if __name__ == '__main__':
     model = manager.load_model(device=device_type, progress_callback=progress_cb)
 
     if not model:
-        print("\n✗ Model loading failed!")
+        print("\n[X] Model loading failed!")
         sys.exit(1)
 
     # Create transcriber
@@ -303,13 +303,13 @@ if __name__ == '__main__':
     print("\n" + "=" * 60)
 
     if success:
-        print("✓ Transcription successful!\n")
+        print("[OK] Transcription successful!\n")
         print("Transcribed Text:")
         print("-" * 60)
         print(text)
         print("-" * 60)
     else:
-        print(f"✗ Transcription failed!")
+        print(f"[X] Transcription failed!")
         print(f"Error: {error}")
 
     # Cleanup

@@ -156,7 +156,7 @@ if __name__ == '__main__':
             print("\n\nKeyboard interrupt - stopping listener...")
             manager.stop()
 
-        print("\n✓ Test complete")
+        print("\n[OK] Test complete")
 
     else:
-        print("\n✗ Failed to start hotkey listener!")
+        print("\n[X] Failed to start hotkey listener!")

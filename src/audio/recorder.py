@@ -248,12 +248,12 @@ if __name__ == '__main__':
             # Save to file
             output_file = "test_recording.wav"
             if recorder.save_to_file(audio_data, output_file):
-                print(f"\n✓ Test recording saved to: {output_file}")
+                print(f"\n[OK] Test recording saved to: {output_file}")
                 print(f"  Duration: {len(audio_data) / recorder.sample_rate:.2f} seconds")
                 print(f"  Samples: {len(audio_data)}")
                 print(f"  Sample Rate: {recorder.sample_rate} Hz")
                 print(f"  Channels: {recorder.channels}")
         else:
-            print("\n✗ Recording failed - no audio data captured!")
+            print("\n[X] Recording failed - no audio data captured!")
     else:
-        print("\n✗ Failed to start recording!")
+        print("\n[X] Failed to start recording!")

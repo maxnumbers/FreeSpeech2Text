@@ -176,7 +176,7 @@ if __name__ == '__main__':
     # Try to load config
     print("\nLoading configuration...")
     if config.load():
-        print("✓ Config loaded")
+        print("[OK] Config loaded")
     else:
         print("⚠ Using default config")
 
@@ -211,10 +211,10 @@ if __name__ == '__main__':
         config.config = config.DEFAULT_CONFIG.copy()
 
         if config.save():
-            print("✓ Config saved successfully")
+            print("[OK] Config saved successfully")
         else:
-            print("✗ Config save failed")
+            print("[X] Config save failed")
     else:
         print("Skipped saving")
 
-    print("\n✓ Test complete")
+    print("\n[OK] Test complete")

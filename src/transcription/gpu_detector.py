@@ -100,16 +100,16 @@ if __name__ == '__main__':
 
     # Additional validation
     if device_type == 'cuda':
-        print("\n✓ GPU acceleration available!")
+        print("\n[OK] GPU acceleration available!")
         print("  Transcription will run on NVIDIA GPU for faster performance.")
     else:
-        print("\n✓ CPU mode enabled")
+        print("\n[OK] CPU mode enabled")
         print("  Transcription will run on CPU (slower but functional).")
 
     # Check if minimum requirements are met
     MIN_MEMORY_GB = 2.0
     if memory_gb >= MIN_MEMORY_GB:
-        print(f"\n✓ Memory check passed ({memory_gb:.1f}GB >= {MIN_MEMORY_GB}GB required)")
+        print(f"\n[OK] Memory check passed ({memory_gb:.1f}GB >= {MIN_MEMORY_GB}GB required)")
     else:
-        print(f"\n✗ Warning: Low memory ({memory_gb:.1f}GB < {MIN_MEMORY_GB}GB recommended)")
+        print(f"\n[X] Warning: Low memory ({memory_gb:.1f}GB < {MIN_MEMORY_GB}GB recommended)")
         print("  Application may run slowly or fail with large audio files.")

@@ -121,7 +121,7 @@ class ModelManager:
             self.device = device
             self.model_name = model_name
 
-            print(f"✓ Model loaded successfully on {device}")
+            print(f"[OK] Model loaded successfully on {device}")
 
             if progress_callback:
                 progress_callback("Model ready!")
@@ -240,7 +240,7 @@ if __name__ == '__main__':
         model = manager.load_model(model_name=model_name, device=device_type, progress_callback=progress_cb)
 
         if model:
-            print("\n✓ Model loaded successfully!")
+            print("\n[OK] Model loaded successfully!")
             print(f"  Model Name: {manager.model_name}")
             print(f"  Device: {manager.device}")
             print(f"  Cache Size: {manager.get_cache_size():.1f} MB")
@@ -248,8 +248,8 @@ if __name__ == '__main__':
             # Unload model
             print("\nUnloading model...")
             manager.unload_model()
-            print("✓ Model unloaded")
+            print("[OK] Model unloaded")
         else:
-            print("\n✗ Model loading failed!")
+            print("\n[X] Model loading failed!")
     else:
         print("\nSkipping model load. Run again with 'y' to test model loading.")

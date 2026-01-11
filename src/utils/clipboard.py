@@ -60,20 +60,20 @@ if __name__ == '__main__':
     success = ClipboardManager.copy_text(test_text)
 
     if success:
-        print("✓ Copy successful!")
+        print("[OK] Copy successful!")
 
         # Test reading back
         print("\nReading from clipboard...")
         retrieved_text = ClipboardManager.get_text()
 
         if retrieved_text == test_text:
-            print(f"✓ Retrieved text matches: \"{retrieved_text}\"")
+            print(f"[OK] Retrieved text matches: \"{retrieved_text}\"")
         else:
-            print(f"✗ Retrieved text differs: \"{retrieved_text}\"")
+            print(f"[X] Retrieved text differs: \"{retrieved_text}\"")
     else:
-        print("✗ Copy failed!")
+        print("[X] Copy failed!")
 
     # Test with empty string
     print("\nTesting empty string...")
     success = ClipboardManager.copy_text("")
-    print(f"Empty string copy: {'✓ Handled correctly' if not success else '✗ Should have failed'}")
+    print(f"Empty string copy: {'[OK] Handled correctly' if not success else '[X] Should have failed'}")

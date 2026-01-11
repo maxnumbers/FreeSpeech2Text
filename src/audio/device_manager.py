@@ -138,4 +138,4 @@ if __name__ == '__main__':
     if devices:
         test_id = devices[0]['id']
         is_valid = DeviceManager.validate_device(test_id)
-        print(f"\nValidation test for device {test_id}: {'✓ Passed' if is_valid else '✗ Failed'}")
+        print(f"\nValidation test for device {test_id}: {'[OK] Passed' if is_valid else '[X] Failed'}")
