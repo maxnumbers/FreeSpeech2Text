@@ -80,15 +80,16 @@ class LoadingScreen(BoxLayout):
             color=get_color_from_hex('#AAAAAA')
         )
 
-        # Spacer
-        spacer = Widget()
+        # Spacers (need two separate widgets)
+        spacer_top = Widget()
+        spacer_bottom = Widget()
 
-        self.add_widget(spacer)
+        self.add_widget(spacer_top)
         self.add_widget(title)
         self.add_widget(self.status_label)
         self.add_widget(self.progress)
         self.add_widget(self.detail_label)
-        self.add_widget(spacer)
+        self.add_widget(spacer_bottom)
 
     def update_status(self, message, detail='', progress=None):
         """Update loading screen status."""
