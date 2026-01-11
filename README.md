@@ -5,12 +5,16 @@ A local speech-to-text desktop application using NVIDIA's Parakeet model with a 
 ## Features
 
 - **High-Accuracy Transcription**: Uses NVIDIA Parakeet-TDT-0.6B-V2 (#1 on Hugging Face ASR leaderboard)
+- **Simple 2-Click Workflow**: Click to start speaking, click to stop and auto-transcribe
+- **Audio Level Indicator**: Real-time visual feedback confirms microphone is working
+- **Smart Loading Screen**: Clear setup progress with automatic model download on first run
 - **GPU Acceleration**: Automatic NVIDIA GPU detection with CPU fallback
-- **Modern UI**: Clean, professional Kivy-based interface
-- **Microphone Selection**: Support for any desktop microphone
+- **Visual Processing Feedback**: Animated progress bar shows when transcription is active
+- **Modern Dark UI**: Clean, professional Kivy-based interface
+- **Microphone Selection**: Support for any desktop microphone with device dropdown
 - **Editable Transcriptions**: Edit transcribed text before copying
-- **Auto-Copy**: Automatically copies transcription to clipboard
-- **Global Hotkeys**: Control transcription even when app is not focused
+- **Auto-Copy**: Automatically copies transcription to clipboard (configurable)
+- **Global Hotkeys**: Control transcription even when app is not focused (Ctrl+Shift+R)
 - **Portable**: No admin installation required, runs from anywhere
 
 ## System Requirements
@@ -57,24 +61,54 @@ Download the latest release from the [Releases page](https://github.com/youruser
 
 ### First Run
 
-On the first run, the application will download the NVIDIA Parakeet model (~800MB). This is a one-time download that will be cached locally at `%USERPROFILE%\.freespeech2text\models\`.
+On the first run, you'll see a **loading screen** while the application:
+1. Detects your GPU/CPU hardware
+2. Downloads the NVIDIA Parakeet model (~800MB, one-time download)
+3. Loads the model into memory
+4. Initializes all components
 
-### Recording & Transcribing
+The model is cached at `%USERPROFILE%\.freespeech2text\models\` for faster subsequent launches.
+
+### Quick Start (Simple 2-Click Workflow)
 
 1. **Select Microphone**: Choose your input device from the dropdown
-2. **Record Audio**:
-   - Click the "Record" button (turns red while recording)
+2. **Start Transcription**:
+   - Click "Start Transcription" button (turns red while recording)
+   - Watch the **audio level indicator** to confirm your mic is working
    - Speak clearly into the microphone
-   - Click "Record" again to stop
-3. **Transcribe**: Click "Transcribe" to process the audio
-4. **Edit**: Modify the transcription text if needed
-5. **Copy**: Use the "Copy" button or auto-copy feature
+   - Click "Stop Transcription" when done
+3. **Automatic Processing**: Transcription happens automatically when you stop
+4. **Done!** Your text appears and is automatically copied to clipboard
 
-### Keyboard Shortcuts
+### Features During Use
 
-- **Ctrl+Shift+R**: Start/stop transcription (global hotkey)
-- **Ctrl+Shift+T**: Toggle recording (global hotkey)
-- **Ctrl+C**: Copy text (within app)
+**Audio Level Indicator** (green bar):
+- Shows real-time microphone input level
+- Helps verify your mic is working and not muted
+- Updates smoothly while recording
+
+**Processing Indicator** (animated bar):
+- Colorful progress bar shows when transcription is active
+- Easy to see at a glance when processing
+
+**Status Messages**:
+- Clear feedback with checkmarks (✓) for success
+- Error messages (✗) if something goes wrong
+- Real-time status updates
+
+### Editing & Copying
+
+- **Auto-Copy**: Transcription automatically copied to clipboard (configurable)
+- **Manual Copy**: Click "Copy to Clipboard" button after editing
+- **Editable Text**: Modify transcription directly in the text area
+
+### Keyboard Shortcuts (Global Hotkeys)
+
+These work even when the app is not focused:
+
+- **Ctrl+Shift+R**: Start/stop transcription
+- **Ctrl+Shift+T**: Start/stop transcription (same as above)
+- **Ctrl+C**: Copy text (within app only)
 
 ## Configuration
 
