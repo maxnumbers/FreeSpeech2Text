@@ -54,3 +54,20 @@ temp_audio/
 # OS
 .DS_Store
 Thumbs.db
+
+# Jenkins
+.jenkins/
+jenkins/
+*.jenkinsfile.swp
+
+# Test and coverage reports
+test-results.xml
+.coverage
+htmlcov/
+coverage.xml
+flake8-report.txt
+.pytest_cache/
+
+# Build artifacts
+release/
+*.zip

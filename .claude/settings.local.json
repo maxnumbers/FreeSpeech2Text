@@ -10,7 +10,8 @@
       "Bash(uv pip install:*)",
       "Bash(uv pip list:*)",
       "Bash(.venv/Scripts/python.exe:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(timeout 10 .venv/Scripts/python.exe:*)"
     ]
   }
 }
