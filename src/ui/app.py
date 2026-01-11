@@ -177,16 +177,174 @@ class MainWindow(BoxLayout):
                 break
 
     def on_record_button(self, instance):
-        """Handle record button press (stub for now)."""
-        self.update_status("Record button clicked (not yet implemented)")
+        """Handle record button press - toggle recording."""
+        if not self.recording:
+            # Start recording
+            try:
+                if self.recorder.start_recording(device_id=self.selected_device):
+                    self.recording = True
+                    self.record_button.text = 'Stop Recording'
+                    self.record_button.background_color = self.record_color
+                    self.transcribe_button.disabled = True
+                    self.device_spinner.disabled = True
+                    self.update_status("Recording... Speak now!")
+
+                    # Schedule duration updates
+                    self.update_recording_duration()
+                else:
+                    self.update_status("Error: Failed to start recording!")
+
+            except Exception as e:
+                self.update_status(f"Error: {str(e)}")
+                print(f"Recording error: {e}")
+
+        else:
+            # Stop recording
+            try:
+                self.recorded_audio = self.recorder.stop_recording()
+
+                if self.recorded_audio is not None:
+                    duration = len(self.recorded_audio) / self.recorder.sample_rate
+                    self.recording = False
+                    self.record_button.text = 'Record'
+                    self.record_button.background_color = self.button_color
+                    self.transcribe_button.disabled = False
+                    self.device_spinner.disabled = False
+                    self.update_status(f"Recording stopped ({duration:.1f}s). Click 'Transcribe' to process.")
+                else:
+                    self.update_status("Error: No audio data recorded!")
+                    self.recording = False
+                    self.record_button.text = 'Record'
+                    self.record_button.background_color = self.button_color
+                    self.device_spinner.disabled = False
+
+            except Exception as e:
+                self.update_status(f"Error stopping recording: {str(e)}")
+                print(f"Stop recording error: {e}")
+                self.recording = False
+                self.record_button.text = 'Record'
+                self.record_button.background_color = self.button_color
+
+    def update_recording_duration(self):
+        """Update recording duration display."""
+        if self.recording and self.recorder:
+            duration = self.recorder.get_duration()
+            self.update_status(f"Recording... {duration:.1f}s")
+            # Schedule next update in 0.5 seconds
+            Clock.schedule_once(lambda dt: self.update_recording_duration(), 0.5)
 
     def on_transcribe_button(self, instance):
-        """Handle transcribe button press (stub for now)."""
-        self.update_status("Transcribe button clicked (not yet implemented)")
+        """Handle transcribe button press - load model and transcribe."""
+        if self.recorded_audio is None:
+            self.update_status("Error: No audio to transcribe!")
+            return
+
+        # Disable buttons during transcription
+        self.transcribe_button.disabled = True
+        self.record_button.disabled = True
+
+        # Load model if not already loaded
+        if self.model_manager is None or not self.model_manager.is_loaded():
+            self.update_status("Loading AI model (first run: ~800MB download)...")
+
+            def load_model_async():
+                """Load model in background."""
+                try:
+                    # Detect device
+                    device_type, device_name, memory_gb = GPUDetector.detect_device()
+
+                    # Create model manager if needed
+                    if self.model_manager is None:
+                        self.model_manager = ModelManager()
+
+                    # Load model
+                    def progress_cb(message):
+                        Clock.schedule_once(lambda dt: self.update_status(f"Model: {message}"), 0)
+
+                    model = self.model_manager.load_model(
+                        device=device_type,
+                        progress_callback=progress_cb
+                    )
+
+                    if model:
+                        # Model loaded successfully - create transcriber
+                        self.transcriber = Transcriber(
+                            self.model_manager,
+                            callback=self.on_transcription_complete
+                        )
+
+                        # Start transcription
+                        Clock.schedule_once(lambda dt: self.start_transcription(), 0)
+                    else:
+                        # Model loading failed
+                        Clock.schedule_once(lambda dt: self.on_model_load_error("Model loading failed"), 0)
+
+                except Exception as e:
+                    error_msg = str(e)
+                    print(f"Model load error: {e}")
+                    Clock.schedule_once(lambda dt: self.on_model_load_error(error_msg), 0)
+
+            # Run in background thread
+            from threading import Thread
+            Thread(target=load_model_async, daemon=True).start()
+
+        else:
+            # Model already loaded - transcribe directly
+            self.start_transcription()
+
+    def start_transcription(self):
+        """Start transcription with loaded model."""
+        self.update_status("Transcribing...")
+
+        if self.transcriber:
+            self.transcriber.transcribe_async(
+                self.recorded_audio,
+                self.recorder.sample_rate
+            )
+        else:
+            self.update_status("Error: Transcriber not initialized!")
+            self.transcribe_button.disabled = False
+            self.record_button.disabled = False
+
+    def on_model_load_error(self, error_message):
+        """Handle model loading error."""
+        self.update_status(f"Error loading model: {error_message}")
+        self.transcribe_button.disabled = False
+        self.record_button.disabled = False
+
+        # Show error in text area
+        self.text_input.text = f"Model Loading Error:\n\n{error_message}\n\nPlease check:\n- Internet connection\n- Disk space (2GB required)\n- Python dependencies installed"
+
+    def on_transcription_complete(self, text, success, error=None):
+        """Handle transcription completion (called from worker thread)."""
+        def update_ui():
+            """Update UI on main thread."""
+            if success:
+                # Update text area
+                self.text_input.text = text
+
+                # Enable copy button
+                self.copy_button.disabled = False
+
+                # Update status
+                words = len(text.split())
+                self.update_status(f"Transcription complete ({words} words)")
+
+            else:
+                # Show error
+                self.update_status(f"Transcription failed: {error}")
+                self.text_input.text = f"Transcription Error:\n\n{error}"
+
+            # Re-enable buttons
+            self.transcribe_button.disabled = False
+            self.record_button.disabled = False
+
+        # Schedule UI update on main thread
+        Clock.schedule_once(lambda dt: update_ui(), 0)
 
     def on_copy_button(self, instance):
-        """Handle copy button press (stub for now)."""
-        self.update_status("Copy button clicked (not yet implemented)")
+        """Handle copy button press (to be implemented in Milestone 6)."""
+        self.update_status("Copy button clicked (clipboard support in Milestone 6)")
 
     def update_status(self, message):
         """Update status label."""
